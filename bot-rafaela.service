@@ -1,0 +1,17 @@
+[Unit]
+Description=Bot Rafaela - WhatsApp Revestform
+After=network.target
+
+[Service]
+Type=simple
+User=bot
+WorkingDirectory=/home/bot/Desktop/bot-rafaela
+ExecStart=/tmp/node-v20.11.0-linux-x64/bin/node src/index.js
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/bot/Desktop/bot-rafaela/logs/out.log
+StandardError=append:/home/bot/Desktop/bot-rafaela/logs/error.log
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,64 @@
+{
+  "bot": {
+    "nome": "Rafaela",
+    "empresa": "Revestform",
+    "saudacao": "Oi! Tudo bem? Aqui e a Rafaela, do suporte comercial da Revestform.",
+    "timeout_minutos": 30,
+    "anti_spam_segundos": 5
+  },
+  "webhook": {
+    "expad_port": 3001,
+    "crm_url": "https://crm-loja.vercel.app/api/webhook-expad"
+  },
+  "ia": {
+    "provider": "nvidia_nim",
+    "models": [
+      "meta/llama-3.1-8b-instruct",
+      "google/gemma-2-9b-it",
+      "mistralai/mistral-7b-instruct-v0.3"
+    ],
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "temperature": 0.7,
+    "max_tokens": 1024
+  },
+  "contato": {
+    "telefone": "(31) 3337-5777",
+    "whatsapp": "553133375777",
+    "email": "revestiform@revestiform.com.br",
+    "endereco": "Rua Paracatu, 153 - Barro Preto - Belo Horizonte - MG",
+    "horario": "Segunda a Sexta, 8h as 18h"
+  },
+  "responsavel": {
+    "nome": "Lucas",
+    "email": "lucas@revestiform.com.br"
+  },
+  "produtos": [
+    { "id": 1, "nome": "Piso Vinilico", "sinonimos": ["vinilico", "vinil", "pvc", "lvt", "spc"] },
+    { "id": 2, "nome": "Piso Laminado", "sinonimos": ["laminado", "hdf", "lamine"] },
+    { "id": 3, "nome": "Carpete", "sinonimos": ["carpete", "carpet", "tapete"] },
+    { "id": 4, "nome": "Carpete Modular", "sinonimos": ["modular", "placa"] },
+    { "id": 5, "nome": "Piso Emborrachado", "sinonimos": ["emborrachado", "borracha", "rubber"] },
+    { "id": 6, "nome": "Grama Sintetica", "sinonimos": ["grama", "sintetica", "grama sintetica"] },
+    { "id": 7, "nome": "Formica", "sinonimos": ["formica", "melamina", "ldap"] },
+    { "id": 8, "nome": "Rodape", "sinonimos": ["rodape", "rodapes", "roda pe"] },
+    { "id": 9, "nome": "Persianas", "sinonimos": ["persiana", "persianas", "rolo"] },
+    { "id": 10, "nome": "Cortinas", "sinonimos": ["cortina", "cortinas"] },
+    { "id": 11, "nome": "Papel de Parede", "sinonimos": ["papel", "papel de parede", "wallpaper"] },
+    { "id": 12, "nome": "Forro", "sinonimos": ["forro", "forros", "forro pvc"] },
+    { "id": 13, "nome": "Divisoria", "sinonimos": ["divisoria", "divisorias", "drywall"] },
+    { "id": 14, "nome": "Outros", "sinonimos": ["tapete", "fita", "acessorio"] }
+  ],
+  "marcas": [
+    "Tarkett", "Durafloor", "Eucafloor", "Quick Step", "Formica",
+    "Belgotex", "Singular Floor", "Singular Tetto", "Metripisos",
+    "Erbus", "PSP Carpetes", "Aquitech", "Santa Luzia",
+    "Papinil", "E-piso", "Pertech", "Arquitech", "Pix", "Biancogres"
+  ],
+  "vendedores": [
+    { "nome": "Tayze", "telefone": "31984377185", "email": "tayze@revestiform.com.br" },
+    { "nome": "Bianca", "telefone": "31983014819", "email": "bianca@revestiform.com.br" },
+    { "nome": "Nadiny", "telefone": "31982993655", "email": "vendas01@revestiform.com.br" },
+    { "nome": "Nicollas", "telefone": "31983467328", "email": "vendas02@revestiform.com.br" },
+    { "nome": "Barbara", "telefone": "31984979077", "email": "vendas04@revestiform.com.br" }
+  ]
+}
