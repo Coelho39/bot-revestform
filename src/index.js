@@ -13,7 +13,8 @@ import FlowManager from './flow.js';
 import CRMIntegration from './crm.js';
 import KnowledgeBase from './knowledge.js';
 import Database from './database.js';
-import { extrairTelefone } from './utils.js';
+import config from './config.js';
+import { extrairTelefone, delayHumanizado } from './utils.js';
 
 function log(modulo, mensagem) {
     const agora = new Date().toISOString().slice(11, 19);
@@ -77,12 +78,23 @@ class BotRafaela {
         }
 
         try {
+            // Mostrar "digitando..." antes de processar
+            await this.whatsapp.sendPresenceComposing(from);
+
             const resposta = await this.flow.processarMensagem(telefone, nome, texto);
 
             if (resposta) {
+                // Delay humanizado antes de enviar
+                const delayMin = config.bot.delay_minimo_ms || 2000;
+                const delayMax = config.bot.delay_maximo_ms || 8000;
+                await delayHumanizado(delayMin, delayMax);
+
                 await this.whatsapp.sendText(from, resposta);
                 this.db.logMensagem(telefone, 'enviada', resposta);
             }
+
+            // Parar indicador "digitando..."
+            await this.whatsapp.sendPresenceAvailable(from);
 
             const dadosLead = this.flow.getDadosLead(telefone);
 
@@ -96,6 +108,8 @@ class BotRafaela {
                 await this.crm.enviarLead(leadCompleto);
             }
         } catch (error) {
+            // Parar indicador em caso de erro
+            await this.whatsapp.sendPresenceAvailable(from);
             console.error('[Bot] Erro ao processar mensagem:', error.message);
             await this.whatsapp.sendText(
                 from,

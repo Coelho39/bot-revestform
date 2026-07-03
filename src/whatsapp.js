@@ -144,6 +144,24 @@ class WhatsAppBot {
         }
     }
 
+    async sendPresenceComposing(jid) {
+        if (!this.sock || !this.connected) return;
+        try {
+            await this.sock.sendPresenceUpdate('composing', jid);
+        } catch (error) {
+            console.error('[WhatsApp] Erro ao enviar presença:', error.message);
+        }
+    }
+
+    async sendPresenceAvailable(jid) {
+        if (!this.sock || !this.connected) return;
+        try {
+            await this.sock.sendPresenceUpdate('available', jid);
+        } catch (error) {
+            console.error('[WhatsApp] Erro ao enviar presença:', error.message);
+        }
+    }
+
     isConnected() {
         return this.connected;
     }

@@ -57,6 +57,8 @@ O **Bot Rafaela** e um assistente virtual inteligente que atua como suporte come
 | 6 | Anti-Spam | Evita processar mensagens duplicadas |
 | 7 | Reconexao Automatica | Reconecta em caso de queda |
 | 8 | Multi-Origem | WhatsApp + Webhook Expad |
+| 9 | Indicador "Digitando..." | Mostra que o bot esta processando |
+| 10 | Delay Humanizado | Intervalo aleatorio entre respostas (anti-bloqueio) |
 
 ### 1.4 Versoes
 
@@ -203,7 +205,9 @@ SUPABASE_ANON_KEY=eyJxxx
     "nome": "Rafaela",
     "empresa": "Revestform",
     "timeout_minutos": 30,
-    "anti_spam_segundos": 5
+    "anti_spam_segundos": 5,
+    "delay_minimo_ms": 2000,
+    "delay_maximo_ms": 8000
   },
   "ia": {
     "provider": "nvidia_nim",
@@ -256,7 +260,9 @@ Ponto de entrada que conecta todos os modulos.
 2. Inicia servidor webhook (porta 3001)
 3. Conecta WhatsApp
 4. Processa mensagens recebidas
-5. Envia leads qualificados para CRM
+5. Mostra indicador "digitando..." durante processamento
+6. Aplica delay humanizado antes de enviar resposta
+7. Envia leads qualificados para CRM
 
 ### 5.2 flow.js - Maquina de Estados
 
@@ -310,6 +316,7 @@ Carrega e busca informacoes na base de conhecimento.
 - `detectarMarca(texto)` - marca mencionada
 - `validarEmail(email)` - validacao de email
 - `validarTelefone(telefone)` - validacao de telefone
+- `delayHumanizado(minMs, maxMs)` - delay aleatorio para parecer humano
 
 ---
 
@@ -618,6 +625,14 @@ sudo systemctl start bot-rafaela
 | Internet instavel | Melhore conexao |
 | WhatsApp atualizou | Atualize Baileys |
 | Sessao corrompida | Delete `auth/` e reconecte |
+
+### 12.6 Bot Bloqueado pela Meta
+
+| Causa | Solucao |
+|-------|---------|
+| Respostas muito rapidas | Aumente `delay_maximo_ms` |
+| Volume alto de mensagens | Reduza frequencia de envio |
+| Padrao de comportamento | Verifique se `delay_minimo_ms` > 1500 |
 
 ---
 

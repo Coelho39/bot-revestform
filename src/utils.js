@@ -121,6 +121,11 @@ function verificarTimeout(timestamp, timeoutMinutos = 30) {
     return minutos > timeoutMinutos;
 }
 
+function delayHumanizado(minMs = 2000, maxMs = 8000) {
+    const delay = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+    return new Promise(resolve => setTimeout(resolve, delay));
+}
+
 export {
     validarEmail,
     validarTelefone,
@@ -132,5 +137,6 @@ export {
     detectarProduto,
     detectarMarca,
     gerarIdSessao,
-    verificarTimeout
+    verificarTimeout,
+    delayHumanizado
 };

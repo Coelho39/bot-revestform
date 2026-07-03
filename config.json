@@ -4,7 +4,9 @@
     "empresa": "Revestform",
     "saudacao": "Oi! Tudo bem? Aqui e a Rafaela, do suporte comercial da Revestform.",
     "timeout_minutos": 30,
-    "anti_spam_segundos": 5
+    "anti_spam_segundos": 5,
+    "delay_minimo_ms": 2000,
+    "delay_maximo_ms": 8000
   },
   "webhook": {
     "expad_port": 3001,
