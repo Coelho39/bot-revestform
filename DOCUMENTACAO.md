@@ -271,17 +271,23 @@ Gerencia o fluxo de atendimento com os seguintes estados:
 | Estado | Descricao |
 |--------|-----------|
 | INICIO | Primeiro contato |
-| SAUDACAO | Apresentacao e pergunta sobre ambiente |
-| CONTEXTO | Pergunta sobre ambientes |
-| VIABILIZACAO | Pergunta sobre tipo de obra |
-| CONSCIENCIA | Pergunta sobre marcas conhecidas |
+| SAUDACAO | Apresentacao e pergunta sobre ambiente (residencial/comercial com exemplos) |
+| CONTEXTO | Pergunta sobre ambientes especificos (sala, quarto, cozinha, etc.) |
+| VIABILIZACAO | Pergunta sobre tipo de obra (reforma completa ou apenas alguns pontos) |
+| CONSCIENCIA | Pergunta sobre marcas conhecidas (ja olhou alguma marca?) |
 | FILTRO_PRODUTO | Analise e indicacao de produto |
-| INDICACAO | Apresentacao da indicacao |
+| INDICACAO | Apresentacao da indicacao com conectores |
 | PROXIMO_PASSO | Agendamento de visita |
+| AGENDAMENTO_VISITA | Processo de agendamento com coleta de dados |
+| COLETA_ENDERECO | Coleta do endereco completo |
+| COLETA_EMAIL_VISITA | Coleta do e-mail para ficha |
+| CONFIRMACAO_VISITA | Confirmacao final do agendamento |
 | ENCERRAMENTO | Despedida |
 | FINALIZADO | Sessao encerrada |
 
 **Flexibilidade:** Se o cliente ja mencionou informacoes, o bot pula perguntas automaticamente.
+
+**Tratamento de "Nao Entendi":** Quando o cliente diz "nao entendi", "como?", "pode repetir", o bot reformula a pergunta atual em vez de pular para a proxima.
 
 ### 5.3 ai.js - Motor de IA
 
@@ -379,37 +385,103 @@ CLIENTE                    BOT                       CRM
 
 ### 6.2 Exemplo de Conversa
 
+**Exemplo 1 - Cliente Comercial:**
 ```
 Cliente: Ola, quero piso para minha loja
 
 Bot: Oi! Tudo bem? Aqui e a Rafaela, do suporte comercial da Revestform.
-Pra comecar, voce esta buscando piso para ambiente residencial ou comercial?
+Voce esta buscando piso para ambiente residencial ou comercial? Por exemplo:
+casa, apartamento, loja, escritorio, clinica?
 
 Cliente: Comercial, e uma loja de roupas
 
 Bot: Show! E quais ambientes da sua loja voce esta querendo revestir?
+Por exemplo: salao principal, provador, deposito?
 
 Cliente: Todo o salao principal e o provador
 
-Bot: Certo! E e reforma ou obra nova?
+Bot: Certo! Sua obra e uma reforma completa ou apenas alguns pontos?
+Por exemplo: pintura, troca do piso, obra mais pesada?
 
-Cliente: Reforma, ja tem piso antigo
+Cliente: Reforma, so trocar o piso
 
-Bot: Voce ja olhou alguma marca ou linha especifica?
+Bot: Voce ja olhou alguma marca? Ja tem alguma linha do seu interesse?
 
 Cliente: Vi uns videos da Tarkett
 
-Bot: Otimo! A Tarkett tem opcoes excelentes para lojas. Com base no que
-voce me contou, indico o Piso Vinilico, que e resistente a trafego
-intenso e facil de limpar.
+Bot: A Tarkett tem opcoes excelentes para lojas. Para ter um orcamento
+mais preciso e ver as amostras no local, o ideal e agendar uma visita.
+Posso ir ai?
 
-Podemos ir ai ver o local, tirar duvidas, levar amostras e ver a
-viabilidade? Qual seria um dia bom pra voce?
+Cliente: Sim
 
-Cliente: Pode ser na segunda
+Bot: Perfeito! Amanha de manha ou de tarde funciona melhor pra voce?
 
-Bot: Perfeito! Vou direcionar para o especialista certo. Em breve
-alguem da equipe entra em contato.
+Cliente: Manha
+
+Bot: Perfeito, manha! Vou passar pro pessoal mais tarde e eles entram
+em contato pra agendar o horario. Me passa o seu endereco completo?
+
+Cliente: Rua X, 123 - Centro - BH
+
+Bot: Otimo! Me passa tambem o seu e-mail porque isso ja e a base pra
+gente construir sua ficha.
+
+Cliente: email@email.com
+
+Bot: Ta tudo certinho, ta confirmado! Amanha de manha o pessoal entra
+em contato pra confirmar o horario. Em breve alguem da equipe entra em contato!
+```
+
+**Exemplo 2 - Cliente Residencial:**
+```
+Cliente: Oi, quero piso pra minha casa
+
+Bot: Oi! Tudo bem? Aqui e a Rafaela, da Revestform. Seu projeto e para
+casa ou apartamento?
+
+Cliente: Casa
+
+Bot: Entendido! E quais ambientes voce quer revestir? Por exemplo:
+sala, quarto, cozinha, banheiro, corredor?
+
+Cliente: Sala e quarto
+
+Bot: Certo! Sua obra e uma reforma completa ou apenas alguns pontos?
+Por exemplo: pintura, troca do piso, obra mais pesada?
+
+Cliente: So trocar o piso
+
+Bot: Voce ja olhou alguma marca? Ja tem alguma linha do seu interesse?
+
+Cliente: Nao sei
+
+Bot: Sem problemas! Posso te mostrar as opcoes que trabalhamos.
+Voce tem uma base de valor? Ja sabe quanto esta pensando em gastar?
+
+Cliente: Ainda nao
+
+Bot: Para eu te indicar a melhor opcao, o ideal e agendar uma visita
+para avaliar o local. Posso ir ai?
+
+Cliente: Sim
+
+Bot: Perfeito! Amanha de manha ou de tarde funciona melhor pra voce?
+
+Cliente: Manha
+
+Bot: Perfeito, manha! Vou passar pro pessoal mais tarde e eles entram
+em contato pra agendar o horario. Me passa o seu endereco completo?
+
+Cliente: Rua Y, 456 - Bairro - Cidade
+
+Bot: Otimo! Me passa tambem o seu e-mail porque isso ja e a base pra
+gente construir sua ficha.
+
+Cliente: cliente@email.com
+
+Bot: Ta tudo certinho, ta confirmado! Amanha de manha o pessoal entra
+em contato pra confirmar o horario. Em breve alguem da equipe entra em contato!
 ```
 
 ---

@@ -16,9 +16,19 @@ const ESTADOS = {
     CONSCIENCIA: 'consciencia',
     INDICACAO: 'indicacao',
     PROXIMO_PASSO: 'proximo_passo',
+    AGENDAMENTO_VISITA: 'agendamento_visita',
+    COLETA_ENDERECO: 'coleta_endereco',
+    COLETA_EMAIL_VISITA: 'coleta_email_visita',
+    CONFIRMACAO_VISITA: 'confirmacao_visita',
     ENCERRAMENTO: 'encerramento',
     FINALIZADO: 'finalizado'
 };
+
+function detectarNaoEntendi(texto) {
+    const normalizado = texto.toLowerCase().trim();
+    const termos = ['não entendi', 'nao entendi', 'como?', 'como assim', 'pode repetir', 'não compreendi', 'perdi', 'não entendi nada'];
+    return termos.some(termo => normalizado.includes(termo));
+}
 
 class FlowManager {
     constructor(aiEngine, knowledgeBase, database) {
@@ -59,6 +69,11 @@ class FlowManager {
         const dadosColetados = this.analisarMensagem(texto, sessao.dados);
         Object.assign(sessao.dados, dadosColetados);
 
+        // Detectar "não entendi" e reformular pergunta
+        if (detectarNaoEntendi(texto)) {
+            return await this.reformularPergunta(sessao);
+        }
+
         let resposta;
 
         switch (sessao.estado) {
@@ -94,6 +109,18 @@ class FlowManager {
                 break;
             case ESTADOS.PROXIMO_PASSO:
                 resposta = await this.estadoProximoPasso(sessao, texto);
+                break;
+            case ESTADOS.AGENDAMENTO_VISITA:
+                resposta = await this.estadoAgendamentoVisita(sessao, texto);
+                break;
+            case ESTADOS.COLETA_ENDERECO:
+                resposta = await this.estadoColetaEndereco(sessao, texto);
+                break;
+            case ESTADOS.COLETA_EMAIL_VISITA:
+                resposta = await this.estadoColetaEmailVisita(sessao, texto);
+                break;
+            case ESTADOS.CONFIRMACAO_VISITA:
+                resposta = await this.estadoConfirmacaoVisita(sessao, texto);
                 break;
             case ESTADOS.ENCERRAMENTO:
                 resposta = await this.estadoEncerramento(sessao);
@@ -288,6 +315,153 @@ class FlowManager {
     async estadoEncerramento(sessao) {
         sessao.estado = ESTADOS.FINALIZADO;
         return null;
+    }
+
+    async reformularPergunta(sessao) {
+        const estado = sessao.estado;
+        const contexto = this.kb.getContextForAI(sessao.dados.produto_interesse || '');
+
+        const reformulacoes = {
+            'inicio': 'Seu projeto e residencial ou comercial? Por exemplo: casa, apartamento, loja, escritorio, clinica?',
+            'saudacao': sessao.dados.ambiente === 'residencial'
+                ? 'Seu projeto e para casa ou apartamento? E quais ambientes voce quer revestir? Por exemplo: sala, quarto, cozinha, banheiro?'
+                : sessao.dados.ambiente === 'comercial'
+                ? 'Seu projeto e para loja, escritorio, clinica? E quais ambientes voce quer revestir?'
+                : 'Seu projeto e residencial ou comercial? Por exemplo: casa, apartamento, loja, escritorio, clinica?',
+            'contexto': 'Sua obra vai ser uma reforma completa ou voce quer trocar apenas o piso? Por exemplo: pintura, troca do piso, obra mais pesada?',
+            'viabilizacao': 'Voce ja pesquisou alguma marca de piso? Ou tem alguma linha que te interessou?',
+            'consciencia': 'Caso nao tenha olhado nenhuma marca, sem problemas! Posso te mostrar as opcoes que trabalhamos.',
+            'filtro_produto': 'Voce tem uma ideia de quanto quer investir nessa troca de piso? Isso me ajuda a te indicar a melhor opcao.',
+            'proximo_passo': 'Posso ir ai para ver o local, tirar suas duvidas e levar amostras. Qual dia seria melhor pra voce?',
+            'agendamento_visita': 'Perfeito! Amanha de manha ou de tarde funciona melhor pra voce?',
+            'coleta_endereco': 'Me passa o seu endereco completo pra eu adiantar sua ficha.',
+            'coleta_email_visita': 'Me passa seu e-mail porque isso ja e a base pra gente construir sua ficha.',
+            'confirmacao_visita': 'Ta tudo certinho, ta confirmado! Ja ja o pessoal entra em contato pra confirmar o horario.'
+        };
+
+        return reformulacoes[estado] || 'Pode me explicar melhor? Estou aqui pra te ajudar!';
+    }
+
+    async estadoAgendamentoVisita(sessao, texto) {
+        if (texto.toLowerCase().includes('cancelar')) {
+            sessao.estado = ESTADOS.ENCERRAMENTO;
+            return 'Sem problemas! Se precisar de algo, e so chamar. Um abraco!';
+        }
+
+        const textoLower = texto.toLowerCase();
+        const demonstrouInteresse = ['sim', 'pode', 'podemos', 'bora', 'vamos', 'quero', 'gostaria'].some(
+            termo => textoLower.includes(termo)
+        );
+
+        if (demonstrouInteresse) {
+            sessao.estado = ESTADOS.COLETA_ENDERECO;
+            const amanha = this.getDataAmanha();
+            return `Perfeito! Amanha (${amanha}) de manha ou de tarde funciona melhor pra voce?`;
+        }
+
+        sessao.estado = ESTADOS.PROXIMO_PASSO;
+        return await this.ai.gerarRespostaConversacional('proximo_passo', sessao.dados, texto, this.kb.getContextForAI(sessao.dados.produto_interesse || ''));
+    }
+
+    getDataAmanha() {
+        const amanha = new Date();
+        amanha.setDate(amanha.getDate() + 1);
+        const dias = ['Domingo', 'Segunda-feira', 'Terca-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sabado'];
+        return `${dias[amanha.getDay()]} (${amanha.getDate().toString().padStart(2, '0')}/${(amanha.getMonth() + 1).toString().padStart(2, '0')})`;
+    }
+
+    async estadoColetaEndereco(sessao, texto) {
+        if (texto.toLowerCase().includes('cancelar')) {
+            sessao.estado = ESTADOS.ENCERRAMENTO;
+            return 'Sem problemas! Se precisar de algo, e so chamar. Um abraco!';
+        }
+
+        const textoLower = texto.toLowerCase();
+        const periodo = textoLower.includes('manha') || textoLower.includes('manhã') ? 'manhã' : 'tarde';
+
+        sessao.dados.periodo_visita = periodo;
+        sessao.estado = ESTADOS.COLETA_EMAIL_VISITA;
+
+        return `Perfeito, ${periodo}! Vou passar pro pessoal mais tarde e eles entram em contato pra agendar o horario. Deixa eu adiantar sua ficha: me passa o seu endereco completo?`;
+    }
+
+    async estadoColetaEmailVisita(sessao, texto) {
+        if (texto.toLowerCase().includes('cancelar')) {
+            sessao.estado = ESTADOS.ENCERRAMENTO;
+            return 'Sem problemas! Se precisar de algo, e so chamar. Um abraco!';
+        }
+
+        if (!texto.match(/\d/) || texto.length < 10) {
+            return 'Pode me passar o endereco completo? Rua, numero, bairro, cidade...';
+        }
+
+        sessao.dados.endereco = texto;
+        sessao.estado = ESTADOS.CONFIRMACAO_VISITA;
+
+        return `Otimo! Me passa tambem o seu e-mail porque isso ja e a base pra gente construir sua ficha.`;
+    }
+
+    async estadoConfirmacaoVisita(sessao, texto) {
+        if (texto.toLowerCase().includes('cancelar')) {
+            sessao.estado = ESTADOS.ENCERRAMENTO;
+            return 'Sem problemas! Se precisar de algo, e so chamar. Um abraco!';
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(texto)) {
+            return 'Pode me passar seu e-mail? Preciso dele para sua ficha.';
+        }
+
+        sessao.dados.email = texto;
+        sessao.estado = ESTADOS.ENCERRAMENTO;
+
+        const d = sessao.dados;
+        let mensagem = `Ta tudo certinho, ta confirmado! `;
+        mensagem += `Amanha de ${d.periodo_visita} o pessoal entra em contato pra confirmar o horario. `;
+        mensagem += `Endereco: ${d.endereco}. `;
+        mensagem += `E-mail: ${d.email}. `;
+        mensagem += `Em breve alguem da equipe entra em contato!`;
+
+        await this.enviarLeadCRM(sessao);
+
+        return mensagem;
+    }
+
+    async enviarLeadCRM(sessao) {
+        try {
+            const dados = sessao.dados;
+            const payload = {
+                data: {
+                    nome_responsavel: dados.nome,
+                    email: dados.email || '',
+                    telefone: dados.telefone || '',
+                    origem: 'Bot Rafaela',
+                    produto_indicado: dados.indicacao_produto || '',
+                    marca_indicada: dados.marcas_conhecidas || '',
+                    justificativa_produto: `Ambiente: ${dados.ambiente || 'Nao informado'}, Tipo obra: ${dados.tipo_obra || 'Nao informado'}`,
+                    observacoes: `Periodo visita: ${dados.periodo_visita || 'Nao informado'}, Endereco: ${dados.endereco || 'Nao informado'}`,
+                    status: 'Lead Qualificado - Bot Rafaela',
+                    proxima_acao: 'Agendar visita tecnica',
+                    responsavel: 'lucas@revestiform.com.br',
+                    ambiente: dados.ambiente || '',
+                    tipo_obra: dados.tipo_obra || ''
+                }
+            };
+
+            const response = await fetch('https://crm-loja.vercel.app/api/webhook-expad', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                console.log('[CRM] Lead enviado com sucesso');
+            } else {
+                console.error('[CRM] Erro ao enviar lead:', response.status);
+            }
+        } catch (error) {
+            console.error('[CRM] Erro na comunicacao:', error.message);
+        }
     }
 
     getDadosLead(telefone) {

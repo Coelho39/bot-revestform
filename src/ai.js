@@ -228,17 +228,23 @@ Gere APENAS a resposta para enviar ao cliente. Nao inclua explicacoes.`;
         const produto = dados.produto_interesse ? `de ${dados.produto_interesse}` : '';
 
         const fallbacks = {
-            'inicio': `Oi ${nome}! Tudo bem? Aqui e a Rafaela, da Revestform. Voce esta buscando piso para ambiente residencial ou comercial?`,
-            'saudacao': dados.ambiente
-                ? `Entendido. E quais ambientes voce quer revestir?`
-                : `Entendido. E quais ambientes voce quer revestir?`,
-            'contexto': `Certo! E e reforma ou obra nova?`,
-            'viabilizacao': `Perfeito! E qual a base do local? Concreto, ceramica...?`,
-            'consciencia': `Voce ja olhou alguma marca especifica?`,
-            'filtro_produto': `Certo! Vou verificar os melhores produtos pra voce.`,
+            'inicio': `Oi ${nome}! Tudo bem? Aqui e a Rafaela, da Revestform. Voce esta buscando piso para ambiente residencial ou comercial? Por exemplo: casa, apartamento, loja, escritorio, clinica?`,
+            'saudacao': dados.ambiente === 'residencial'
+                ? `Entendido! Seu projeto e para casa ou apartamento? E quais ambientes voce quer revestir? Por exemplo: sala, quarto, cozinha, banheiro?`
+                : dados.ambiente === 'comercial'
+                ? `Entendido! Seu projeto e para loja, escritorio, clinica? E quais ambientes voce quer revestir?`
+                : `Seu projeto e residencial ou comercial? Por exemplo: casa, apartamento, loja, escritorio, clinica?`,
+            'contexto': `Certo! Sua obra e uma reforma completa ou apenas alguns pontos? Por exemplo: pintura, troca do piso, obra mais pesada?`,
+            'viabilizacao': `Perfeito! Voce ja olhou alguma marca? Ja tem alguma linha do seu interesse?`,
+            'consciencia': `Caso nao tenha olhado nenhuma marca, sem problemas! Posso te mostrar as opcoes que trabalhamos.`,
+            'filtro_produto': `Voce tem uma base de valor? Ja sabe quanto esta pensando em gastar para essa reforma?`,
             'indicacao': dados.produto_interesse
-                ? `Posso ir ai ver o local ${ambiente}, tirar duvidas sobre ${produto} e levar amostras. Qual dia seria bom pra voce?`
-                : `Posso ir ai ver o local, tirar duvidas e levar amostras. Qual dia seria bom pra voce?`,
+                ? `Posso ir ai ver o local ${ambiente}, tirar duvidas sobre ${produto} e levar amostras. Ideal para ter um orcamento mais preciso. Qual dia seria bom pra voce?`
+                : `Posso ir ai ver o local, tirar duvidas e levar amostras. Para eu te indicar a melhor opcao, o ideal e agendar uma visita. Qual dia seria bom pra voce?`,
+            'agendamento_visita': `Perfeito! Amanha de manha ou de tarde funciona melhor pra voce?`,
+            'coleta_endereco': `Otimo! Me passa o seu endereco completo pra eu adiantar sua ficha.`,
+            'coleta_email_visita': `Me passa seu e-mail tambem porque isso ja e a base pra gente construir sua ficha.`,
+            'confirmacao_visita': `Ta tudo certinho, ta confirmado! Ja ja o pessoal entra em contato pra confirmar o horario.`,
             'proximo_passo': `Perfeito! Vou direcionar para o especialista. Em breve alguem entra em contato!`
         };
         return fallbacks[estado] || 'Entendi! Deixa eu verificar isso com a equipe e te retorno rapidinho, ta?';
@@ -246,13 +252,21 @@ Gere APENAS a resposta para enviar ao cliente. Nao inclua explicacoes.`;
 
     getProximaPergunta(estado, dados) {
         const perguntas = {
-            'inicio': 'Se o ambiente e residencial ou comercial.',
-            'saudacao': 'Quais ambientes ele quer revestir.',
-            'contexto': 'Se e reforma ou obra nova, e qual a base do local.',
-            'viabilizacao': 'Se ele ja olhou alguma marca especifica.',
-            'consciencia': 'Se tem algum orcamento em mente.',
+            'inicio': 'Se o ambiente e residencial ou comercial. Exemplos: casa, apartamento, loja, escritorio, clinica.',
+            'saudacao': dados.ambiente === 'residencial'
+                ? 'Se residencial: casa ou apartamento? Quais ambientes? Exemplos: sala, quarto, cozinha, banheiro, corredor.'
+                : dados.ambiente === 'comercial'
+                ? 'Se comercial: loja, escritorio, clinica? Quais ambientes?'
+                : 'Se residencial: casa ou apartamento? Se comercial: loja, escritorio, clinica? Quais ambientes?',
+            'contexto': 'Se e reforma completa ou apenas alguns pontos. Exemplos: pintura, troca do piso, obra mais pesada.',
+            'viabilizacao': 'Se ele ja olhou alguma marca. Ja tem alguma linha do seu interesse?',
+            'consciencia': 'Se tem uma base de valor. Ja sabe quanto esta pensando em gastar para essa reforma?',
             'filtro_produto': 'Aguardar resposta sobre orcamento para indicar produto.',
-            'indicacao': 'INDIQUE o produto em 1-2 frases e PERGUNTE: "Posso ir ai ver o local?" ou "Qual dia seria bom pra voce?"',
+            'indicacao': 'INDIQUE o produto em 1-3 frases usando conectores. Exemplo: "Ideal para ter um orcamento mais preciso". PERGUNTE: "Posso ir ai ver o local?"',
+            'agendamento_visita': 'Confirmar se quer agendar. Se sim, oferecer amanha como padrao (manha ou tarde).',
+            'coleta_endereco': 'Coletar endereco completo para a ficha do cliente.',
+            'coleta_email_visita': 'Coletar email para construir a ficha do cliente.',
+            'confirmacao_visita': 'Confirmar agendamento com mensagem: "Tá tudo certinho, ta confirmado. Ja ja o pessoal entra em contato".',
             'proximo_passo': 'Confirmar dados e encerrar.'
         };
         return perguntas[estado] || 'Coletar informacoes do cliente.';
@@ -271,7 +285,15 @@ DADOS DO CLIENTE:
 - Orcamento: ${dadosLead.outros_orcamentos || 'Nao informado'}
 - Observacoes: ${dadosLead.observacoes || 'Nao informado'}
 
-MAPPING DE MARCAS POR CATEGORIA (use para restringir):
+REGRA CRITICA SOBRE ORCAMENTO:
+Se o cliente NAO informou orcamento ("ainda nao", "nao tenho", "nao sei"), NAO indique uma marca diretamente. Em vez disso:
+1. Explique que para uma indicacao mais precisa, e ideal agendar uma visita tecnica
+2. Use frases como: "Para eu te indicar a melhor opcao, o ideal e agendar uma visita para avaliar o local"
+3. Ofereca agendar a visita antes de qualquer indicacao de marca
+
+EXCECAO: Se o cliente JA mencionou uma marca ou produto especifico, ai sim voce pode confirmar a indicacao.
+
+MAPPING DE MARCAS POR CATEGORIA:
 Vinílico: Tarkett (referência), Singular Floor (principal indicação), Arktec, Eucafloor, Durafloor, Belgotex (forte é carpete)
 Laminado: Singular Floor (principal indicação), Quick-Step (premium/importada), Eucafloor, Durafloor (perdeu protagonismo)
 Carpete: Tarkett, Belgotex (forte), PSP Carpetes
@@ -282,14 +304,14 @@ LAMINADO: Singular Floor > Quick-Step > Eucafloor > Durafloor
 VINÍLICO: Tarkett > Singular Floor > Arktec > Eucafloor > Durafloor > Belgotex
 
 INSTRUCOES CRITICAS:
-1. Responda em 1-2 frases no MAXIMO. Seja curta e direta.
-2. NAO repita o que o cliente ja disse. Va direto a indicacao.
-3. NAO comece com "Voce esta pensando em..." ou "Voce mencionou...".
-4. NAO termine com "se tiver duvida, pergunte" ou "sinta-se a vontade".
-5. Indique a marca e um motivo breve. Nao explique demais.
-6. NAO invente precos, linhas ou colecoes.
-7. Se o cliente mencionou marca, respeite a categoria.
-8. Exemplo de resposta ideal: "O Singular Floor e uma otima opcao, bastante usado em comercios. Posso ir ai ver o local?"
+1. Responda em 1-3 frases. NAO seja seca demais.
+2. NAO repita o que o cliente ja disse. Va direto a indicacao ou agendamento.
+3. Use CONECTORES para fazer transicao: "Ideal para ter um orcamento mais preciso", "Para eu te ajudar melhor"
+4. NAO comece com "Voce esta pensando em..." ou "Voce mencionou...".
+5. NAO termine com "se tiver duvida, pergunte" ou "sinta-se a vontade".
+6. Indique a marca com contexto. Nao explique demais.
+7. NAO invente precos, linhas ou colecoes.
+8. Exemplo ideal: "O Singular Floor e uma boa opcao para comerciais. Para ter um orcamento mais preciso e ver as amostras no local, o ideal e agendar uma visita. Posso ir ai?"
 9. NUNCA sugira ceramica, porcelanato, lajota ou itens de deposito.
 `;
 

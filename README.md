@@ -121,11 +121,18 @@ EXPAD_WEBHOOK_PORT=3001
 ## Fluxo de Atendimento
 
 ```
-Inicio → Saudacao → Contexto → Viabilizacao → Consciencia
-   → Filtro Produto → Indicacao → Proximo Passo → Encerramento
+Inicio → Saudacao (residencial/comercial? casa, apartamento, loja, escritorio, clinica)
+   → Contexto (quais ambientes? sala, quarto, cozinha, banheiro, corredor)
+   → Viabilizacao (reforma completa ou apenas pontos? pintura, troca do piso, obra mais pesada?)
+   → Consciencia (marcas conhecidas? ja olhou alguma marca?)
+   → Filtro Produto (base de valor? quanto pensa em gastar?)
+   → Indicacao → Agendamento Visita (amanha manha/tarde?)
+   → Coleta Endereco → Coleta Email → Confirmacao Visita → Encerramento
 ```
 
 O fluxo e flexivel: se o cliente ja mencionou informacoes (ambiente, tipo de obra, marca), o bot pula perguntas automaticamente.
+
+**Tratamento de "Nao Entendi":** Quando o cliente diz "nao entendi", "como?", "pode repetir", o bot reformula a pergunta atual em vez de pular para a proxima.
 
 ### Hierarquia de Marcas
 
